@@ -6,7 +6,21 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Menu.unity
+    guid: ad2f676351c0f6c4da9b208eb4190a65
+  - enabled: 1
+    path: Assets/Scenes/Oyun.unity
+    guid: 345cca5386ae1774c9ac4104cf1ec272
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/Terrain.unity
+    guid: e1ef01d1ab62cf4438d0511d822bdeca
+  - enabled: 1
+    path: Assets/Scenes/AnimationRigging.unity
+    guid: fb8e1cddd9b77144c9af26404ad5ebfb
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: c35efb51697e22944924f75e01e7c485, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 962f6de9f0331cd4780b4120854d2084, type: 2}

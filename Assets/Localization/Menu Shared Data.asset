@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Menu Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Menu
+  m_TableCollectionNameGuidString: caf01ee32223b1b48b51d2e36286b222
+  m_Entries:
+  - m_Id: 897564672
+    m_Key: new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 939507712
+    m_Key: settings_tv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 943702016
+    m_Key: settings_notebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 943702017
+    m_Key: settings_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896320
+    m_Key: sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896321
+    m_Key: music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896322
+    m_Key: back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896323
+    m_Key: quality_low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896324
+    m_Key: quality_mid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896325
+    m_Key: quality_high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896326
+    m_Key: insert_tape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896327
+    m_Key: play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 947896328
+    m_Key: hint
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 7456393256651980824
+  references:
+    version: 2
+    RefIds:
+    - rid: 7456393256651980824
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796673176790
