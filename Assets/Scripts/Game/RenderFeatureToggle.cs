@@ -17,6 +17,8 @@ namespace Teknokent.Game
         public UniversalRendererData[] rendererAssets;
         /// <summary>Silah feature'larının adları.</summary>
         public string[] weaponFeatureNames = { "Silah_OndeCiz" };
+        /// <summary>Bu ön ekle başlayan feature'lar da silah feature'ı sayılır (Silah_OndeCiz, Silah_Duzelt).</summary>
+        public string weaponFeaturePrefix = "Silah_";
         /// <summary>Bu ön ekle başlayan feature'lar X-Ray olarak açılıp kapatılır.</summary>
         public string xrayFeaturePrefix = "Dusman_";
         /// <summary>Durumun yazılacağı ekran yazısı.</summary>
@@ -45,7 +47,7 @@ namespace Teknokent.Game
                 foreach (var feature in data.rendererFeatures)
                 {
                     if (!feature) continue;
-                    if (System.Array.IndexOf(weaponFeatureNames, feature.name) >= 0) feature.SetActive(weaponOn);
+                    if (System.Array.IndexOf(weaponFeatureNames, feature.name) >= 0 || feature.name.StartsWith(weaponFeaturePrefix)) feature.SetActive(weaponOn);
                     if (feature.name.StartsWith(xrayFeaturePrefix)) feature.SetActive(xrayOn);
                 }
             }

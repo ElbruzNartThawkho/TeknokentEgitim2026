@@ -72,6 +72,9 @@ namespace Teknokent.EditorTools
         /// Render sırası örneği (shader yazmadan, sadece Render Objects ile):
         /// 1) Opak geçişten "Weapon" layer'ı çıkarılır.
         /// 2) Silah_OndeCiz: Weapon layer'ını Depth Test = Always ile çizer, silah duvarın önünde kalır.
+        ///    Always tek başına silahın kendi parçalarını da sırasız çizer (arka parça öne çıkar). Bu yüzden:
+        /// 2b) Silah_Duzelt: silahı Depth Test = Less Equal ile bir kez daha çizer. İlk geçiş duvarın derinliğini
+        ///    silahınkiyle değiştirdiği için duvar artık engel olmaz, silah da kendi içinde doğru sıralanır.
         /// 3) Dusman_1_Isaretle: Düşmanı Depth Test = Equal ile aynen tekrar çizer ve görünen piksellerine Stencil = 1 yazar.
         /// 4) Dusman_2_XRay: Düşmanı düz materyalle Depth Test = Greater ve Stencil != 1 ile çizer;
         ///    sadece duvarın arkasında kalan kısımlar boyanır, kendi kolunun arkası boyanmaz.
@@ -95,6 +98,11 @@ namespace Teknokent.EditorTools
                 weaponFeature.settings.depthCompareFunction = CompareFunction.Always;
                 weaponFeature.settings.enableWrite = true;
 
+                var weaponFixFeature = CreateFeature("Silah_Duzelt", 1 << LayerWeapon);
+                weaponFixFeature.settings.overrideDepthState = true;
+                weaponFixFeature.settings.depthCompareFunction = CompareFunction.LessEqual;
+                weaponFixFeature.settings.enableWrite = true;
+
                 var markFeature = CreateFeature("Dusman_1_Isaretle", 1 << LayerEnemy);
                 markFeature.settings.overrideDepthState = true;
                 markFeature.settings.depthCompareFunction = CompareFunction.Equal;
@@ -115,7 +123,7 @@ namespace Teknokent.EditorTools
                 xrayFeature.settings.stencilSettings.stencilCompareFunction = CompareFunction.NotEqual;
                 xrayFeature.settings.stencilSettings.passOperation = StencilOp.Keep;
 
-                foreach (var feature in new ScriptableRendererFeature[] { weaponFeature, markFeature, xrayFeature })
+                foreach (var feature in new ScriptableRendererFeature[] { weaponFeature, weaponFixFeature, markFeature, xrayFeature })
                     AddFeature(rendererData, feature);
 
                 rendererData.SetDirty();

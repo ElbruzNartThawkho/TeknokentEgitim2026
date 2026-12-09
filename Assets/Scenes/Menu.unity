@@ -2845,6 +2845,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 584017708}
   m_CullTransparentMesh: 1
+--- !u!1 &603460003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 603460005}
+  - component: {fileID: 603460004}
+  m_Layer: 0
+  m_Name: RetroPostProcess
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &603460004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603460003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: -1
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: b70cf81159b07c8498c1fa27290e0152, type: 2}
+--- !u!4 &603460005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603460003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &628723846
 GameObject:
   m_ObjectHideFlags: 0
@@ -3255,7 +3304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42bbc4074118f0e48a6a58a542050231, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Teknokent.Menu.CassetteMenuController
-  items:
+  cassettes:
   - {fileID: 4189391599394388972}
   - {fileID: 1604137323}
   - {fileID: 637852681}
@@ -3264,11 +3313,11 @@ MonoBehaviour:
   notebookCassette: {fileID: 637852681}
   slotEntry: {fileID: 1567575604}
   slotInside: {fileID: 1072351699}
-  camMain: {fileID: 131685178}
-  camFollowCassette: {fileID: 1016900952}
-  camTV: {fileID: 1901771683}
-  camNotebook: {fileID: 1395362504}
-  tv: {fileID: 1724199970}
+  mainCamera: {fileID: 131685178}
+  cassetteFollowCamera: {fileID: 1016900952}
+  tvCamera: {fileID: 1901771683}
+  notebookCamera: {fileID: 1395362504}
+  tvScreen: {fileID: 1724199970}
   notebook: {fileID: 3977937955673989586}
   startTimeline: {fileID: 2086327733}
   gameSceneName: Oyun
@@ -7651,7 +7700,7 @@ MonoBehaviour:
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
-  m_Dithering: 0
+  m_Dithering: 1
   m_ClearDepth: 1
   m_AllowXRRendering: 1
   m_AllowHDROutput: 1
@@ -9151,6 +9200,7 @@ MonoBehaviour:
   cover: {fileID: 3977937955673989584}
   closedEuler: {x: 0, y: 0, z: 0}
   openEuler: {x: 0, y: 0, z: 178.58}
+  reverseDirection: 1
   pageGroup: {fileID: 367571013}
   duration: 0.8
 --- !u!114 &3977937955673989587
@@ -9650,3 +9700,4 @@ SceneRoots:
   - {fileID: 752782506}
   - {fileID: 628723847}
   - {fileID: 1248378994}
+  - {fileID: 603460005}

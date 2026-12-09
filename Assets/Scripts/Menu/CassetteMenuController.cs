@@ -117,9 +117,10 @@ namespace Teknokent.Menu
                 if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) Select(selectedIndex - 1);
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Use(cassettes[selectedIndex]);
             }
-            else if (keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (state == State.TVSettings) BackFromTV();
+                if (state == State.Idle) EscapeToExamples.Load(); // ana ekrandaysa örnek menüsüne dön
+                else if (state == State.TVSettings) BackFromTV();
                 else if (state == State.Notebook) BackFromNotebook();
             }
         }

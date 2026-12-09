@@ -6,7 +6,7 @@ using UnityEngine.Playables;
 namespace Teknokent.Cinematics
 {
     /// <summary>
-    /// Oyun sahnesi açılınca Timeline ara sahnesini oynatır. Bitince (veya Space / Esc ile atlanınca)
+    /// Oyun sahnesi açılınca Timeline ara sahnesini oynatır. Bitince (veya Space ile atlanınca)
     /// onFinished olayını çağırır; oyuncu kontrolü buradan açılır.
     /// </summary>
     public class IntroCutscene : MonoBehaviour
@@ -38,7 +38,7 @@ namespace Teknokent.Cinematics
         {
             if (finished) return;
             var keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
+            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
             {
                 director.time = director.duration;
                 director.Evaluate();

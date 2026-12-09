@@ -20,6 +20,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/AnimationRigging.unity
     guid: fb8e1cddd9b77144c9af26404ad5ebfb
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/00_OrnekMenu.unity
+    guid: 52ba384809887aa4588934841201b134
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/01_Raycaster3D.unity
+    guid: c3fa9ac59f7dd5c4690b0e42ae9534e6
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/02_KameraEfektleri.unity
+    guid: d41590b276cca654bbbf68c0f0ebf68b
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/03_Timeline.unity
+    guid: 23e99e7986343af4d98da18e5ddc4c5d
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/04_Localization.unity
+    guid: 2351781e72ee8a141a24bf8d374d3827
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/05_RenderSirasi.unity
+    guid: 85030e4876e237443ace044127847b39
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/06_NavMesh.unity
+    guid: a695c7d559e4b2643830abd45baa2e4f
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/07_Splines.unity
+    guid: aa02c0d058e44ba4ea755d8e27d87331
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: c35efb51697e22944924f75e01e7c485, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
