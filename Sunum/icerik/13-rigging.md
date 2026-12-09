@@ -1,17 +1,13 @@
 # BÖLÜM: Animation Rigging
 
 ---
-## Animasyonun üstüne çalışma anında düzeltme
+## Animation Rigging
 tür: bölüm
 süre: 2
 
-- Animation Rigging, oynayan animasyonun üzerine kemikleri gerçek zamanlı düzeltir.
-- **Foot IK:** ayaklar merdivene, rampaya ve kayaya oturur.
-- **Aim:** gövde, kafa ve silah nişan noktasına döner; eller silahta kalır.
-
-**Demo:** AnimationRigging sahnesi: 1 ile yürüyen karakterin ayaklarını, 2 ile nişancıyı göster; sağ tıkla nişan al.
-
-**Video:** Animation Rigging: https://youtu.be/1Msre3deYuE
+- Animation Rigging, oynayan animasyonun üzerine kemikleri oyun sırasında düzeltir.
+- Hazır animasyonu değiştirmeden ayağı zemine, eli silaha, kafayı hedefe yönlendirir.
+- **Kullanım alanları:** merdivende ve rampada ayakların zemine basması, nişan alma, bir objeye bakma, kapı koluna uzanma.
 
 **Konuşmacı notu:**
 Rig Builder Animator'ün olduğu objeye eklenir ve o objenin kökünü her kare yazar. Bu yüzden hareket scripti bir üst objede, model alt objede duruyor.
@@ -34,3 +30,15 @@ süre: 3
 
 **Konuşmacı notu:**
 PSX karakterlerinde kemik eksenleri farklı yönlere bakıyor; Multi-Aim'in Aim Axis değerini her kemik için ayrı hesaplamak gerekti. Eller yamuksa Target Rotation Weight ve Align Rotation adımlarını göster.
+
+---
+## Uygulama: AnimationRigging sahnesi
+tür: anlatım
+süre: 3
+
+- 1: yürüyen karakter merdiven, rampa ve kayadan geçer; ayaklar zemine oturur (Two Bone IK).
+- 2: nişancı; sağ tıkla nişan al, gövde ve kafa hedefe döner, eller silahta kalır (Multi-Aim + Two Bone IK).
+- Rig objesinin Weight değerini 0 yapıp farkı göster.
+
+**Konuşmacı notu:**
+Hierarchy'de Rig Builder ve altındaki Rig objelerini aç; her constraint'in kaynak ve hedefini tek tek göster.

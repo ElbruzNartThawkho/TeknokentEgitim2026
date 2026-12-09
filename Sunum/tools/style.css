@@ -141,7 +141,7 @@ tbody tr:nth-child(even) td{background:var(--soft)}
 .bgcap{position:absolute;right:80px;bottom:70px;z-index:1;max-width:900px;text-align:right}
 
 /* "buradasın" şeridi (bölüm slaytı bandında) */
-.pm{display:flex;gap:6px;flex-wrap:nowrap}
+.pm{display:flex;gap:6px;row-gap:10px;flex-wrap:wrap}
 .pm i{flex:0 0 32px;height:32px;display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:800;border:3px solid #3a4f9e;color:#b4c1f0}
 .pm .d{background:#7bf29a;border-color:#7bf29a;color:#0f1c52}
 .pm .c{background:#ffd23f;border-color:#ffffff;color:#0f1c52;transform:scale(1.22);box-shadow:3px 3px 0 rgba(0,0,0,.5)}
@@ -162,6 +162,7 @@ tbody tr:nth-child(even) td{background:var(--soft)}
 .g1 .qt{background:#7bf29a}.g2 .qt{background:#ffd23f}.g3 .qt{background:#cfe6ff}
 .qn:hover .qt,.qn:focus-visible .qt{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--shadow);border-color:var(--accent)}
 .ql{display:block;margin-top:14px;font-size:28px;line-height:1.2;font-weight:700;color:var(--ink)}
+.qm.c5 .qn{width:300px;margin-left:-150px}.qm.c5 .ql{font-size:25px}
 .qhero{position:absolute;left:50%;top:-64px;margin-left:-24px;animation:qbob 1s steps(2) infinite}
 @keyframes qbob{50%{transform:translateY(-6px)}}
 .qlast::before{content:"";position:absolute;left:calc(50% - 3px);top:-62px;width:6px;height:62px;background:var(--ink)}

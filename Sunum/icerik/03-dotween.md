@@ -1,15 +1,13 @@
 # BÖLÜM: DOTween
 
 ---
-## Hareketi tek satırda tarif et
+## DOTween
 tür: bölüm
 süre: 2
 
-- DOTween, bir değeri zamanla başka bir değere götürür: konum, dönüş, ölçek, renk.
-- Animasyon dosyası açmadan, koddan tek satırla yazılır.
-- Örneklerdeki büyüme, zıplama, kapı açılması ve renk geçişi DOTween ile yapıldı.
-
-**Demo:** 01_Raycaster3D'de objelerin üzerine gelince büyümesini, kapının OutBack ile açılmasını göster. Ana menüde kasetin teybe girişini göster.
+- DOTween, bir değeri belirli sürede başka bir değere götüren bir kütüphanedir: konum, dönüş, ölçek, renk, sayı.
+- Animasyon dosyası açmadan tek satır kodla yazılır.
+- **Kullanım alanları:** butona basınca büyüyüp küçülme, kapı açılması, yazının kayarak gelmesi, puanın sayarak artması, menü geçişleri.
 
 **Konuşmacı notu:**
 Animator büyük karakter animasyonları için; DOTween küçük arayüz ve obje hareketleri için. İkisini karıştırma.
@@ -36,5 +34,19 @@ DOTween.Sequence()
 - **Ease** — geçişin hız eğrisi; OutBack hedefi biraz aşıp geri gelir.
 - **Sequence** — tween'leri sıraya dizen zincir.
 
+**Referans:** https://easings.net — Ease eğrilerinin hepsini canlı gösterir.
+
 **Konuşmacı notu:**
-DOKill çağrılmazsa üst üste binen tween'ler titremeye yol açar. Kaset menüsündeki Sequence'i gösterebilirsin.
+DOKill çağrılmazsa üst üste binen tween'ler titremeye yol açar. easings.net'te OutBack ve OutBounce'u açıp farkı göster.
+
+---
+## Uygulama: 01_Raycaster3D ve ana menü
+tür: anlatım
+süre: 2
+
+- 01_Raycaster3D: objenin üzerine gelince büyür (DOScale), tıklayınca zıplar (DOPunchScale).
+- Kapı OutBack ile açılır, küp DOColor ile renk değiştirir.
+- Ana menü (Menu sahnesi): seçilen kaset öne çıkar, Sequence ile teybe girer.
+
+**Konuşmacı notu:**
+Ease'i Linear yapıp aynı kapıyı tekrar aç: farkı herkes hemen görür.

@@ -44,6 +44,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Ornekler/07_Splines.unity
     guid: aa02c0d058e44ba4ea755d8e27d87331
+  - enabled: 1
+    path: Assets/Scenes/Ornekler/08_Particles.unity
+    guid: abe6fdbe232601e4fb7298290a43300f
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: c35efb51697e22944924f75e01e7c485, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

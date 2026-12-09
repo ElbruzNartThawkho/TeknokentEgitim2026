@@ -56,6 +56,7 @@ namespace Teknokent.EditorTools
             ("05_RenderSirasi", "URP Render Objects", "Silah duvarın önünde, düşman duvarın arkasından görünür"),
             ("06_NavMesh", "NavMesh", "Zemine tıkla, karakter engellerin etrafından yolunu bulsun"),
             ("07_Splines", "Splines", "Spline üzerinde yürüyen karakter, ray ve dizilen ağaçlar"),
+            ("08_Particles", "Particle System", "Yağmur, kar, yaprak, sis, toz fırtınası ve patlama"),
         };
 
         /// <summary>Örnek menüsünde örneklerden sonra listelenen büyük sahneler.</summary>
@@ -86,9 +87,21 @@ namespace Teknokent.EditorTools
             BuildRenderOrder();
             BuildNavMesh();
             BuildSplines();
+            BuildParticles();
             AddScenesToBuildSettings();
             AssetDatabase.SaveAssets();
             Debug.Log("[ExampleSceneBuilder] Örnek sahneler oluşturuldu.");
+        }
+
+        /// <summary>Sadece Particle sahnesini ve örnek menüsünü oluşturur (diğer sahnelere dokunmaz).</summary>
+        [MenuItem("Teknokent/Örnek Sahne: Particle System", priority = 21)]
+        public static void BuildParticlesOnly()
+        {
+            EnsureFolder(SceneFolder);
+            BuildMenu();
+            BuildParticles();
+            AddScenesToBuildSettings();
+            AssetDatabase.SaveAssets();
         }
 
         // ------------------------------------------------------------------ Sahneler
@@ -284,7 +297,6 @@ namespace Teknokent.EditorTools
             NewScene();
             AddLight();
             AddFloor(20, Mat("Zemin_Gri", new Color(0.35f, 0.37f, 0.4f)));
-            AddGridMarkers();
             var camera = AddCamera(new Vector3(0, 3, -9), new Vector3(0, 1, 0), true);
             var brain = camera.GetComponent<CinemachineBrain>();
             AddEventSystem();
@@ -636,6 +648,287 @@ namespace Teknokent.EditorTools
                 "Spline boyunca prefab dizer (Tree_01..03, rastgele seçim). Spacing: 2.5–3.5 m. Çit, ağaç, direk, sokak lambası dizmek için.", true, new Vector3(0, 4f, 9), 2.5f);
 
             SaveScene("07_Splines");
+        }
+
+        /// <summary>08: Hazır Particle System efektleri: hava durumu ve patlama.</summary>
+        static void BuildParticles()
+        {
+            NewScene();
+            AddLight();
+            AddFloor(40, Mat("Zemin_Cimen", new Color(0.3f, 0.42f, 0.25f)));
+            var camera = AddCamera(new Vector3(0, 2.2f, -8), new Vector3(0, 1.2f, 0), false);
+            AddEventSystem();
+            var info = AddSceneInfo("Particle System",
+                "1: Yağmur   2: Kar   3: Yaprak   4: Sis   5: Toz fırtınası   0: kapat\nSpace: patlama   J: jel   N: notlar   ESC: menü\nAteş elle kuruldu (Alev, Duman, Kıvılcım). Kan ve su damlası Unity Particle Pack'ten. Yerdeki leke Decal.");
+
+            Character("Male/Character_05", "Karakter", new Vector3(-1.5f, 0, 0), 160, IdleController());
+            var walker = new GameObject("Yuruyen");
+            walker.transform.position = new Vector3(-3, 0, 2.5f);
+            walker.AddComponent<PingPongMover>().offset = new Vector3(6, 0, 0);
+            Character("Female/Character_Female_03", "Model", Vector3.zero, 0, WalkController(), walker.transform);
+
+            // Hava efektleri kameraya bağlı: kamera nereye giderse yağmur da onunla gelir, bütün haritaya yağdırmak gerekmez.
+            var weatherRoot = new GameObject("Hava (kameraya bağlı)");
+            weatherRoot.transform.SetParent(camera.transform, false);
+            (string prefab, string label)[] weather =
+            {
+                ("Raining/Raining_Heavy", "Yağmur"), ("Snowing/Snowing_Heavy", "Kar"), ("Autumn/Autumn_Medium", "Yaprak"),
+                ("Mist/Mist_Heavy", "Sis"), ("StormDust/StormDust_Medium", "Toz fırtınası"),
+            };
+            var effects = new List<GameObject>();
+            foreach (var item in weather)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Particles/Weather/Prefabs/{item.prefab}.prefab");
+                if (!asset) { Debug.LogWarning($"[ExampleSceneBuilder] Bulunamadı: {item.prefab}"); continue; }
+                var effect = (GameObject)PrefabUtility.InstantiatePrefab(asset, weatherRoot.transform);
+                effect.name = item.label;
+                effect.SetActive(false);
+                effects.Add(effect);
+            }
+            AddNote(weatherRoot, "Hava efektleri (Particle System)",
+                "Her efekt hazır bir prefab: içinde bir ya da birkaç Particle System var.\n" +
+                "Kameranın çocuğu oldukları için kamerayla birlikte gelirler. Simulation Space = World olduğundan düşen tanecikler kamerayla kaymaz.", false);
+
+            var explosionPoint = new GameObject("PatlamaNoktasi");
+            explosionPoint.transform.position = new Vector3(3, 0, 3);
+            var switcher = new GameObject("HavaKontrol").AddComponent<WeatherSwitcher>();
+            switcher.effects = effects.ToArray();
+            switcher.effectNames = weather.Select(w => w.label).ToArray();
+            switcher.explosionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Particles/Explosion/Prefabs/Explosion.prefab");
+            switcher.explosionPoint = explosionPoint.transform;
+            switcher.sceneInfo = info;
+            AddNote(explosionPoint, "Patlama",
+                "Space: WeatherSwitcher patlama prefab'ını Instantiate eder, birkaç saniye sonra Destroy eder.\n" +
+                "Patlama sprite sheet (Texture Sheet Animation) kullanan birkaç Particle System'den oluşur.", true, new Vector3(0, 2.5f, 0));
+
+            // Elle kurulan ateş: üç Particle System (alev, duman, kıvılcım) + ışık. Prefab olarak kaydedilir, iki kopya konur.
+            var firePrefab = CreateFirePrefab();
+            foreach (var position in new[] { new Vector3(1.8f, 0, -1.5f), new Vector3(-4.5f, 0, 4.5f) })
+            {
+                var fire = (GameObject)PrefabUtility.InstantiatePrefab(firePrefab);
+                fire.transform.position = position;
+            }
+
+            // Unity'nin Particle Pack'inden kan ve su damlası (döngülü), jel (tek seferlik, J ile tekrar).
+            var blood = PlacePrefab("Assets/Particles/Water/Prefabs/BloodParticle.prefab", "Kan Damlasi", new Vector3(-3.4f, 2.2f, -2.2f));
+            blood.transform.rotation = Quaternion.Euler(90, 0, 0); // yayıcı aşağı baksın, damlalar yere düşsün
+            var bloodEmission = blood.GetComponent<ParticleSystem>().emission;
+            bloodEmission.rateOverTime = 1; // pakette 5 saniyede bir damla; örnekte daha sık görünsün
+            var bloodCollision = blood.GetComponent<ParticleSystem>().collision;
+            bloodCollision.enabled = true;
+            bloodCollision.type = ParticleSystemCollisionType.World; // damla zemine çarpınca sıçrama (Sub Emitter) çıkar
+            AddNote(blood, "Kan damlası (Unity Particle Pack)",
+                "Damla yukarıdan düşer; yere değdiği yerde küçük sıçrama (SmallSplash) ve halka (Ripple) çıkar.\n" +
+                "Sıçrama ve halka ayrı Particle System'ler; Sub Emitter ile damla ölünce doğarlar.", false);
+            var water = PlacePrefab("Assets/Particles/Water/Prefabs/WaterLeak.prefab", "Su Damlasi", new Vector3(-1.6f, 2.2f, -3.4f));
+            AddNote(water, "Su damlası (Unity Particle Pack)",
+                "Kanla aynı yapı, farklı materyal ve renk. Aynı efekt materyali değiştirilerek başka bir sıvıya dönüşür.", false);
+            var gel = PlacePrefab("Assets/Particles/Jel/JelParticle.prefab", "Jel", new Vector3(4.2f, 1.6f, -2.2f), keepRotation: true);
+            switcher.gelEffect = gel.GetComponent<ParticleSystem>();
+            AddNote(gel, "Jel (tek seferlik efekt)",
+                "Looping kapalı: bir kez oynar ve durur. J tuşu Play() ile baştan oynatır.\n" +
+                "Yere değen damlalar JelSplash efektini (Sub Emitter) doğurur.", true, new Vector3(0, 0.8f, 0), 0.6f);
+
+            // Decal: kan damlasının altına kan lekesi. URP Decal Projector, Renderer'daki Decal feature'ı ile çizilir.
+            var decalMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Particles/Decal/Decal_KanLekesi.mat");
+            if (!decalMaterial)
+            {
+                decalMaterial = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Decal_BoyaLekesi.mat"));
+                AssetDatabase.CreateAsset(decalMaterial, "Assets/Particles/Decal/Decal_KanLekesi.mat");
+            }
+            decalMaterial.SetTexture("Base_Map", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Particles/Decal/KanLekesi.png"));
+            EditorUtility.SetDirty(decalMaterial);
+            var decalObject = new GameObject("Kan Lekesi (Decal)");
+            decalObject.transform.position = new Vector3(-3.4f, 0.1f, -2.2f);
+            decalObject.transform.rotation = Quaternion.Euler(90, 0, 0); // projektör aşağı, zemine baksın
+            var decal = decalObject.AddComponent<DecalProjector>();
+            decal.material = decalMaterial;
+            decal.size = new Vector3(1.6f, 1.6f, 0.5f);
+            decal.pivot = Vector3.zero;
+            AddNote(decalObject, "Decal Projector",
+                "Bir dokuyu kutunun içindeki yüzeylere yapıştırır: zemine kan lekesi, duvara kurşun deliği, boya izi.\n" +
+                "Yeni mesh ya da UV gerekmez. Çalışması için URP Renderer'da Decal feature'ı olmalı.\n" +
+                "Size: lekenin genişliği ve projeksiyon derinliği. Kutuyu döndürerek lekeyi çevirebilirsin.", true, new Vector3(0, 0.5f, 0), 0.45f);
+            SaveScene("08_Particles");
+        }
+
+        /// <summary>Prefab'ı sahneye koyar; keepRotation açıksa prefab'ın kendi dönüşü korunur (efektin yönü bozulmasın).</summary>
+        static GameObject PlacePrefab(string path, string name, Vector3 position, bool keepRotation = false)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!asset) { Debug.LogWarning($"[ExampleSceneBuilder] Bulunamadı: {path}"); return new GameObject(name); }
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            instance.name = name;
+            instance.transform.position = position;
+            if (!keepRotation) instance.transform.rotation = Quaternion.identity;
+            return instance;
+        }
+
+        /// <summary>Ateş prefab'ının yolu.</summary>
+        const string FirePrefabPath = "Assets/Particles/Fire/Ates.prefab";
+
+        /// <summary>
+        /// Patlama paketindeki dokularla elle bir ateş kurar ve prefab yapar. Hazır prefab değil; her modül koddan ayarlanır,
+        /// böylece öğrenciler Inspector'da hangi ayarın ne yaptığını tek tek görebilir.
+        /// </summary>
+        static GameObject CreateFirePrefab()
+        {
+            EnsureFolder("Assets/Particles/Fire");
+            const string texturePath = "Assets/Particles/Explosion/Textures/";
+            var baseMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Particles/Explosion/Materials/sprite_realExplosion_a.mat");
+            var flameMaterial = AdditiveParticleMaterial("Assets/Particles/Fire/Ates_Alev.mat", baseMaterial, texturePath + "sprite_realFire_a.png");
+            var sparkMaterial = AdditiveParticleMaterial("Assets/Particles/Fire/Ates_Kivilcim.mat", baseMaterial, texturePath + "sprite_realGlow_a.png");
+            var smokeMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Particles/Explosion/Materials/sprite_realSmoke_a.mat");
+
+            var root = new GameObject("Ates");
+
+            // Alev: 4x4 kareli dokuyu ömrü boyunca oynatır, yukarı çıkarken küçülür ve söner.
+            var flame = NewParticleSystem("Alev", root.transform, flameMaterial);
+            flame.transform.localPosition = new Vector3(0, 0.25f, 0); // zeminin içine girip düz kesilmesin
+            var main = flame.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 1.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0, Mathf.PI * 2);
+            main.maxParticles = 60;
+            var emission = flame.emission;
+            emission.rateOverTime = 35;
+            var shape = flame.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 10;
+            shape.radius = 0.25f;
+            SetSizeOverLifetime(flame, 1f, 0.2f);
+            SetColorOverLifetime(flame, new Color(1f, 0.9f, 0.6f), new Color(1f, 0.35f, 0.1f), 1f);
+            SetSheet(flame, 4, 4);
+            AddNote(flame.gameObject, "Alev (Particle System)",
+                "Emission: saniyede 35 parça. Shape: dar koni, yukarı bakar.\n" +
+                "Texture Sheet Animation: 4x4 kareli doku parçanın ömrü boyunca oynar.\n" +
+                "Size over Lifetime: yukarı çıktıkça küçülür. Color over Lifetime: sarıdan kırmızıya döner, sonunda saydamlaşır.\n" +
+                "Materyal Additive: renkler üst üste toplanır, alev parlak görünür.", false);
+
+            // Duman: alevin üstünden yavaşça çıkar, büyür ve kaybolur.
+            var smoke = NewParticleSystem("Duman", root.transform, smokeMaterial);
+            main = smoke.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.5f, 3.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 0.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0, Mathf.PI * 2);
+            main.maxParticles = 40;
+            emission = smoke.emission;
+            emission.rateOverTime = 6;
+            shape = smoke.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 8;
+            shape.radius = 0.2f;
+            shape.position = new Vector3(0, 0, 0.7f); // koninin ekseni yukarı döndürüldüğü için z = yukarı
+            SetSizeOverLifetime(smoke, 0.6f, 2f);
+            SetColorOverLifetime(smoke, new Color(0.35f, 0.35f, 0.35f), new Color(0.2f, 0.2f, 0.2f), 0.5f);
+            SetSheet(smoke, 5, 5);
+            AddNote(smoke.gameObject, "Duman (Particle System)",
+                "Alevden uzun yaşar (2.5–3.5 sn), yavaş yükselir.\n" +
+                "Shape'in konumu yukarı kaydırıldı: duman alevin üstünden başlar.\n" +
+                "Size over Lifetime: yükseldikçe büyür. Materyal saydam (Alpha), toplanmaz.", false);
+
+            // Kıvılcım: küçük parlak noktalar, Noise ile titreyerek yükselir.
+            var sparks = NewParticleSystem("Kivilcim", root.transform, sparkMaterial);
+            main = sparks.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 2f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 2.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.13f);
+            main.startColor = new Color(1f, 0.6f, 0.2f);
+            main.maxParticles = 50;
+            emission = sparks.emission;
+            emission.rateOverTime = 20;
+            shape = sparks.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 20;
+            shape.radius = 0.2f;
+            var noise = sparks.noise;
+            noise.enabled = true;
+            noise.strength = 0.6f;
+            noise.frequency = 1.5f;
+            SetColorOverLifetime(sparks, Color.white, Color.white, 1f);
+            AddNote(sparks.gameObject, "Kıvılcım (Particle System)",
+                "Çok küçük (Start Size 0.07–0.13) ve hızlı parçalar.\n" +
+                "Noise modülü yolunu rastgele büker: kıvılcımlar titreyerek yükselir.", false);
+
+            var lightObject = new GameObject("Isik");
+            lightObject.transform.SetParent(root.transform, false);
+            lightObject.transform.localPosition = new Vector3(0, 0.6f, 0);
+            var light = lightObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.55f, 0.2f);
+            light.range = 6;
+            light.intensity = 2;
+
+            AddNote(root, "Ateş: üç Particle System",
+                "Alev + Duman + Kıvılcım + turuncu Point Light.\nHer biri ayrı bir Particle System; birlikte tek efekt gibi görünür.\nPrefab: Assets/Particles/Fire/Ates.prefab", true, new Vector3(0, 2.6f, 0));
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, FirePrefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>Yukarı bakan, verilen materyalle çizilen boş bir Particle System oluşturur.</summary>
+        static ParticleSystem NewParticleSystem(string name, Transform parent, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var system = go.AddComponent<ParticleSystem>();
+            var main = system.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var shape = system.shape;
+            shape.rotation = new Vector3(-90, 0, 0); // koni varsayılan olarak +Z'ye bakar, yukarı çevrilir
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            return system;
+        }
+
+        /// <summary>Boyutu ömrü boyunca start'tan end'e götürür.</summary>
+        static void SetSizeOverLifetime(ParticleSystem system, float start, float end)
+        {
+            var size = system.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, start, 1, end));
+        }
+
+        /// <summary>Rengi ömrü boyunca değiştirir; başta ve sonda saydam, ortada maxAlpha.</summary>
+        static void SetColorOverLifetime(ParticleSystem system, Color from, Color to, float maxAlpha)
+        {
+            var colorModule = system.colorOverLifetime;
+            colorModule.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(from, 0), new GradientColorKey(to, 1) },
+                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(maxAlpha, 0.15f), new GradientAlphaKey(maxAlpha * 0.6f, 0.6f), new GradientAlphaKey(0, 1) });
+            colorModule.color = gradient;
+        }
+
+        /// <summary>Kareli dokuyu parçanın ömrü boyunca oynatır.</summary>
+        static void SetSheet(ParticleSystem system, int tilesX, int tilesY)
+        {
+            var sheet = system.textureSheetAnimation;
+            sheet.enabled = true;
+            sheet.numTilesX = tilesX;
+            sheet.numTilesY = tilesY;
+        }
+
+        /// <summary>URP Particles/Unlit materyalini kopyalayıp toplamalı (Additive) yapar ve dokusunu değiştirir.</summary>
+        static Material AdditiveParticleMaterial(string path, Material source, string texture)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            {
+                material = new Material(source);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texture));
+            material.SetFloat("_Blend", 2); // URP: 0 Alpha, 1 Premultiply, 2 Additive, 3 Multiply
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            material.SetFloat("_ZWrite", 0);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         // ------------------------------------------------------------------ Yardımcılar

@@ -857,11 +857,13 @@
   // Etiketler build'den gelir (data-steps: [{n, t, go}]). Animasyon tamamen CSS; sıfırlama DOM'u yeniden kurar.
   W.qmap = function (root) {
     var steps = JSON.parse(root.getAttribute('data-steps') || '[]');
-    var X = [270, 660, 1050, 1440], Y = [125, 382, 640];
-    var SEG = 392, TURN = 620, DRAW = 2.7;
+    // 12 durağa kadar 4 sütun, fazlası için 5 sütun (3 satır, yılan gibi kıvrılır)
+    var COLS = steps.length > 12 ? 5 : 4;
+    var X = COLS === 5 ? [200, 540, 880, 1220, 1560] : [270, 660, 1050, 1440], Y = [125, 382, 640];
+    var SEG = COLS === 5 ? 340 : 392, TURN = 620, DRAW = 2.7;
     function pos(i) {
-      var r = i < 4 ? 0 : i < 8 ? 1 : 2;
-      var c = r === 1 ? 3 - (i - 4) : r === 0 ? i : i - 8;
+      var r = Math.floor(i / COLS), k = i % COLS;
+      var c = r === 1 ? COLS - 1 - k : k;
       return [X[c], Y[r]];
     }
     var d = 'M' + pos(0).join(' ');
@@ -885,13 +887,13 @@
       '<path class="qroad" d="' + d + '" fill="none" stroke-width="12" stroke-dasharray="22 16" mask="url(#qmk)"/></svg>';
     steps.forEach(function (st, k) {
       var p = pos(k);
-      var g = k < 3 ? 'g1' : k < 7 ? 'g2' : 'g3';
+      var g = k < Math.round(steps.length / 4) ? 'g1' : k < Math.round(steps.length * 0.6) ? 'g2' : 'g3';
       var delay = (0.05 + DRAW * cum[k] / total).toFixed(2);
       html += '<div class="qn ' + g + (k === steps.length - 1 ? ' qlast' : '') + '" role="link" tabindex="0" data-n="' + st.n + '" data-go="' + st.go + '" style="left:' + p[0] + 'px;top:' + (p[1] - 48) + 'px;--d:' + delay + 's">' +
         (k === 0 ? '<svg class="qhero" viewBox="0 0 8 10" width="48" height="60" shape-rendering="crispEdges"></svg>' : '') +
         '<b class="qt">' + st.n + '</b><span class="ql">' + esc(st.t) + '</span></div>';
     });
-    root.innerHTML = '<div class="qm">' + html + '</div>';
+    root.innerHTML = '<div class="qm' + (COLS === 5 ? ' c5' : '') + '">' + html + '</div>';
     var qm = root.querySelector('.qm');
     var hold = location.search.match(/[?&]qhold=([\d.]+)/);
     if (hold) { qm.classList.add('hold'); qm.style.setProperty('--qt', hold[1] + 's'); }
