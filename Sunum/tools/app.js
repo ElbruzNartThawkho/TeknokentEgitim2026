@@ -498,6 +498,7 @@
   // fare hareketsiz kalınca çubuk sönükleşir, sonra gizlenir
   var dimT = null, goneT = null;
   var pinned = /[?&]bar\b/.test(location.search);
+  if (/[?&]shot\b/.test(location.search)) bar.style.display = 'none'; // ekran görüntüsü alırken çubuk görünmesin
   function wake() {
     bar.classList.remove('dim', 'gone');
     clearTimeout(dimT); clearTimeout(goneT);

@@ -56,7 +56,7 @@ namespace Teknokent.EditorTools
             ("05_RenderSirasi", "URP Render Objects", "Silah duvarın önünde, düşman duvarın arkasından görünür"),
             ("06_NavMesh", "NavMesh", "Zemine tıkla, karakter engellerin etrafından yolunu bulsun"),
             ("07_Splines", "Splines", "Spline üzerinde yürüyen karakter, ray ve dizilen ağaçlar"),
-            ("08_Particles", "Particle System", "Yağmur, kar, yaprak, sis, toz fırtınası ve patlama"),
+            ("08_Particles", "Particle System", "Hava efektleri, ateş, patlama, damlalar ve decal"),
         };
 
         /// <summary>Örnek menüsünde örneklerden sonra listelenen büyük sahneler.</summary>
