@@ -55,6 +55,3 @@ Sahnelerdeki her şeyin üstünde ne olduğunu anlatan bir not var. Hierarchy'de
 - Paketler Package Manager'dan gelir (`Window → Package Manager → Unity Registry`). Bu projede hepsi kurulu; yeni projede aynı yerden eklenir.
 - Takıldığında sahnedeki notlara ve sunumdaki **Referans** slaytlarına bak.
 
-## Sunumu düzenlemek
-
-Slayt metinleri `Sunum/icerik/*.md` dosyalarında. Ayrıntı: [`Sunum/README.md`](Sunum/README.md).
